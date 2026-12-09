@@ -1,4 +1,7 @@
 {
   "key.titamlib.shift": "Shift",
-  "key.titamlib.ctrl": "Ctrl"
+  "key.titamlib.ctrl": "Ctrl",
+  "unit.titamlib.blocks": "Blocks",
+  "unit.titamlib.ingots": "Ingots",
+  "unit.titamlib.nuggets": "Nuggets"
 }
