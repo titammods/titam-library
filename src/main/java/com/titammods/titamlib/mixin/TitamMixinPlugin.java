@@ -77,7 +77,7 @@ public class TitamMixinPlugin implements IMixinConfigPlugin {
     }
 
     public static boolean isModLoaded(String modId) {
-        return FMLLoader.getCurrent().getLoadingModList().getModFileById(modId) != null;
+        return FMLLoader.getLoadingModList().getModFileById(modId) != null;
     }
 
     @Override

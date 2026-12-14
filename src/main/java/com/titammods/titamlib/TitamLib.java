@@ -1,6 +1,6 @@
 package com.titammods.titamlib;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.common.Mod;
 
 @Mod(TitamLib.MOD_ID)
@@ -10,7 +10,7 @@ public class TitamLib {
 
     public TitamLib() {}
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 }

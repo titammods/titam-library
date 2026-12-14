@@ -9,19 +9,19 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,10 +41,10 @@ public class SyncedJsonManager<K, V> {
 
     @FunctionalInterface
     public interface Collector<K, V, T> {
-        void accept(Map<K, V> target, Identifier fileId, T parsed);
+        void accept(Map<K, V> target, ResourceLocation fileId, T parsed);
     }
 
-    private final Identifier id;
+    private final ResourceLocation id;
     private final Runnable onReplace;
     private final String networkVersion;
     private final CustomPacketPayload.Type<SyncedDataPayload<K, V>> payloadType;
@@ -60,25 +60,25 @@ public class SyncedJsonManager<K, V> {
         this.onReplace = builder.onReplace;
         this.networkVersion = builder.networkVersion;
         this.payloadType = new CustomPacketPayload.Type<>(
-                Identifier.fromNamespaceAndPath(id.getNamespace(), "sync_" + id.getPath()));
+                ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "sync_" + id.getPath()));
         this.payloadCodec = SyncedDataPayload.codec(payloadType, builder.keyCodec, builder.valueCodec);
         this.loaderTemplate = new Loader<>(FileToIdConverter.json(builder.directory), builder.fileCodec, builder.collector, null);
     }
 
-    public static <K, V, T> Builder<K, V, T> builder(Identifier id, String directory, Codec<T> fileCodec,
+    public static <K, V, T> Builder<K, V, T> builder(ResourceLocation id, String directory, Codec<T> fileCodec,
                                                      StreamCodec<? super RegistryFriendlyByteBuf, K> keyCodec,
                                                      StreamCodec<? super RegistryFriendlyByteBuf, V> valueCodec) {
         return new Builder<>(id, directory, fileCodec, keyCodec, valueCodec);
     }
 
-    public static <V> Builder<Identifier, V, V> byFileId(Identifier id, String directory, Codec<V> fileCodec,
+    public static <V> Builder<ResourceLocation, V, V> byFileId(ResourceLocation id, String directory, Codec<V> fileCodec,
                                                          StreamCodec<? super RegistryFriendlyByteBuf, V> valueCodec) {
-        Builder<Identifier, V, V> builder = new Builder<>(id, directory, fileCodec, Identifier.STREAM_CODEC, valueCodec);
+        Builder<ResourceLocation, V, V> builder = new Builder<>(id, directory, fileCodec, ResourceLocation.STREAM_CODEC, valueCodec);
         builder.collector = (target, fileId, parsed) -> target.put(fileId, parsed);
         return builder;
     }
 
-    public Identifier id() {
+    public ResourceLocation id() {
         return id;
     }
 
@@ -113,7 +113,7 @@ public class SyncedJsonManager<K, V> {
 
     public void register(IEventBus modBus) {
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::onRegisterPayloads);
-        NeoForge.EVENT_BUS.addListener(AddServerReloadListenersEvent.class, this::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, this::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(OnDatapackSyncEvent.class, this::onDatapackSync);
     }
 
@@ -144,8 +144,8 @@ public class SyncedJsonManager<K, V> {
         });
     }
 
-    private void onAddReloadListeners(AddServerReloadListenersEvent event) {
-        event.addListener(id, loaderTemplate.withContext(event.getConditionContext()));
+    private void onAddReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(loaderTemplate.withContext(event.getConditionContext()));
     }
 
     private void onDatapackSync(OnDatapackSyncEvent event) {
@@ -162,9 +162,9 @@ public class SyncedJsonManager<K, V> {
         private final FileToIdConverter files;
         private final Codec<T> codec;
         private final Collector<K, V, T> collector;
-        private final ICondition.@Nullable IContext context;
+        private final @Nullable ICondition.IContext context;
 
-        private Loader(FileToIdConverter files, Codec<T> codec, Collector<K, V, T> collector, ICondition.@Nullable IContext context) {
+        private Loader(FileToIdConverter files, Codec<T> codec, Collector<K, V, T> collector, @Nullable ICondition.IContext context) {
             this.files = files;
             this.codec = codec;
             this.collector = collector;
@@ -182,8 +182,8 @@ public class SyncedJsonManager<K, V> {
             int failed = 0;
             int skipped = 0;
 
-            for (Map.Entry<Identifier, Resource> entry : files.listMatchingResources(manager).entrySet()) {
-                Identifier file = entry.getKey();
+            for (Map.Entry<ResourceLocation, Resource> entry : files.listMatchingResources(manager).entrySet()) {
+                ResourceLocation file = entry.getKey();
                 try (Reader reader = entry.getValue().openAsReader()) {
                     JsonElement json = JsonParser.parseReader(reader);
                     if (!conditionsMet(json)) {
@@ -221,7 +221,7 @@ public class SyncedJsonManager<K, V> {
 
     public static class Builder<K, V, T> {
 
-        private final Identifier id;
+        private final ResourceLocation id;
         private final String directory;
         private final Codec<T> fileCodec;
         private final StreamCodec<? super RegistryFriendlyByteBuf, K> keyCodec;
@@ -230,7 +230,7 @@ public class SyncedJsonManager<K, V> {
         private Runnable onReplace = () -> {};
         private String networkVersion = "1";
 
-        private Builder(Identifier id, String directory, Codec<T> fileCodec,
+        private Builder(ResourceLocation id, String directory, Codec<T> fileCodec,
                         StreamCodec<? super RegistryFriendlyByteBuf, K> keyCodec,
                         StreamCodec<? super RegistryFriendlyByteBuf, V> valueCodec) {
             this.id = id;

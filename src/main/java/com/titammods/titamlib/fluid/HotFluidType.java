@@ -3,6 +3,7 @@ package com.titammods.titamlib.fluid;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.SoundActions;
@@ -29,7 +30,7 @@ public class HotFluidType extends FluidType {
     }
 
     @Override
-    public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
+    public boolean move(FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {
         double fluidHeight = entity.getFluidTypeHeight(this);
         boolean isFalling = entity.getDeltaMovement().y <= 0.0;
         double oldY = entity.getY();

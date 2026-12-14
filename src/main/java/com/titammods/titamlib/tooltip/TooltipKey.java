@@ -1,8 +1,11 @@
 package com.titammods.titamlib.tooltip;
 
+import com.titammods.titamlib.client.ClientKeys;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 public enum TooltipKey {
 
@@ -18,7 +21,8 @@ public enum TooltipKey {
     }
 
     public boolean isDown(TooltipFlag flag) {
-        return this == SHIFT ? flag.hasShiftDown() : flag.hasControlDown();
+        if (FMLEnvironment.dist != Dist.CLIENT) return false;
+        return this == SHIFT ? ClientKeys.shift() : ClientKeys.ctrl();
     }
 
     public Component keyName() {

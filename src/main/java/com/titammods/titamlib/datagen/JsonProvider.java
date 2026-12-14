@@ -4,8 +4,8 @@ import com.google.gson.JsonElement;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
+import javax.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,14 +39,14 @@ public abstract class JsonProvider implements DataProvider {
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
-    protected void save(PackOutput.Target target, String folder, Identifier id, JsonElement json) {
+    protected void save(PackOutput.Target target, String folder, ResourceLocation id, JsonElement json) {
         if (cache == null) throw new IllegalStateException("save called outside gather in " + name);
         PackOutput.PathProvider path = paths.computeIfAbsent(target.name() + "|" + folder,
                 key -> output.createPathProvider(target, folder));
         futures.add(DataProvider.saveStable(cache, json, path.json(id)));
     }
 
-    protected void data(String folder, Identifier id, JsonElement json) {
+    protected void data(String folder, ResourceLocation id, JsonElement json) {
         save(PackOutput.Target.DATA_PACK, folder, id, json);
     }
 
@@ -54,7 +54,7 @@ public abstract class JsonProvider implements DataProvider {
         data(folder, id(path), json);
     }
 
-    protected void assets(String folder, Identifier id, JsonElement json) {
+    protected void assets(String folder, ResourceLocation id, JsonElement json) {
         save(PackOutput.Target.RESOURCE_PACK, folder, id, json);
     }
 
@@ -62,8 +62,8 @@ public abstract class JsonProvider implements DataProvider {
         assets(folder, id(path), json);
     }
 
-    protected Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(modId, path);
+    protected ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(modId, path);
     }
 
     protected String ref(String path) {

@@ -1,7 +1,5 @@
 package com.titammods.titamlib.fluid;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -39,12 +37,11 @@ public class FluidSet {
         this.type = registers.types().register(name, type);
         this.source = registers.fluids().register(name, () -> new Source(this));
         this.flowing = registers.fluids().register(flowingName, () -> new Flowing(this));
-        this.block = registers.blocks().register(name + "_block", id ->
+        this.block = registers.blocks().register(name + "_block", () ->
                 new LiquidBlock(
                         this.source.get(),
                         BlockBehaviour.Properties.of()
-                                .setId(ResourceKey.create(Registries.BLOCK, id))
-                                .noCollision()
+                                .noCollission()
                                 .replaceable()
                                 .randomTicks()
                                 .strength(100.0F)
@@ -53,11 +50,10 @@ public class FluidSet {
                                 .noLootTable()
                                 .liquid()
                                 .sound(SoundType.EMPTY)));
-        this.bucket = registers.items().register(name + "_bucket", id ->
+        this.bucket = registers.items().register(name + "_bucket", () ->
                 new BucketItem(
                         this.source.get(),
                         new Item.Properties()
-                                .setId(ResourceKey.create(Registries.ITEM, id))
                                 .craftRemainder(Items.BUCKET)
                                 .stacksTo(1)));
     }

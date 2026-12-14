@@ -24,6 +24,25 @@ public class DataJson {
         return json;
     }
 
+    public static JsonObject ingredient(String value) {
+        JsonObject json = new JsonObject();
+        if (value.startsWith("#")) json.addProperty("tag", value.substring(1));
+        else json.addProperty("item", value);
+        return json;
+    }
+
+    public static JsonArray ingredients(List<String> values) {
+        JsonArray array = new JsonArray();
+        for (String value : values) array.add(ingredient(value));
+        return array;
+    }
+
+    public static JsonObject ingredientKey(Map<String, String> values) {
+        JsonObject json = new JsonObject();
+        values.forEach((key, value) -> json.add(key, ingredient(value)));
+        return json;
+    }
+
     public static JsonObject item(String id, int count) {
         JsonObject json = new JsonObject();
         json.addProperty("id", id);
@@ -77,7 +96,7 @@ public class DataJson {
         json.addProperty("type", "minecraft:crafting_shaped");
         json.addProperty("category", "misc");
         json.add("pattern", array(rows));
-        json.add("key", object(key));
+        json.add("key", ingredientKey(key));
         json.add("result", result);
         return json;
     }
@@ -86,7 +105,7 @@ public class DataJson {
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:crafting_shapeless");
         json.addProperty("category", "misc");
-        json.add("ingredients", array(ingredients));
+        json.add("ingredients", ingredients(ingredients));
         json.add("result", result);
         return json;
     }
@@ -94,14 +113,14 @@ public class DataJson {
     public static JsonObject stonecutting(String ingredient, JsonObject result) {
         JsonObject json = new JsonObject();
         json.addProperty("type", "minecraft:stonecutting");
-        json.addProperty("ingredient", ingredient);
+        json.add("ingredient", ingredient(ingredient));
         json.add("result", result);
         return json;
     }
 
     public static JsonObject componentsIngredient(String item, JsonObject components) {
         JsonObject json = new JsonObject();
-        json.addProperty("neoforge:ingredient_type", "neoforge:components");
+        json.addProperty("type", "neoforge:components");
         json.add("components", components);
         json.addProperty("items", item);
         json.addProperty("strict", false);
@@ -152,43 +171,6 @@ public class DataJson {
         JsonObject json = new JsonObject();
         json.addProperty("parent", parent);
         json.add("textures", textures);
-        return json;
-    }
-
-    public static JsonObject tint(String type, int index) {
-        JsonObject json = new JsonObject();
-        json.addProperty("type", type);
-        json.addProperty("index", index);
-        return json;
-    }
-
-    public static JsonObject clientModel(String model, List<JsonObject> tints) {
-        JsonObject inner = new JsonObject();
-        inner.addProperty("type", "minecraft:model");
-        inner.addProperty("model", model);
-        if (!tints.isEmpty()) {
-            JsonArray array = new JsonArray();
-            tints.forEach(array::add);
-            inner.add("tints", array);
-        }
-        JsonObject json = new JsonObject();
-        json.add("model", inner);
-        return json;
-    }
-
-    public static JsonObject clientModel(String model) {
-        return clientModel(model, List.of());
-    }
-
-    public static JsonObject clientSpecial(String base, String specialType) {
-        JsonObject special = new JsonObject();
-        special.addProperty("type", specialType);
-        JsonObject inner = new JsonObject();
-        inner.addProperty("type", "minecraft:special");
-        inner.addProperty("base", base);
-        inner.add("model", special);
-        JsonObject json = new JsonObject();
-        json.add("model", inner);
         return json;
     }
 }
