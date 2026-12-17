@@ -79,6 +79,17 @@ public class DataJson {
         return json;
     }
 
+    public static JsonObject not(JsonObject condition) {
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "neoforge:not");
+        json.add("value", condition);
+        return json;
+    }
+
+    public static JsonObject modMissing(String modId) {
+        return not(modLoaded(modId));
+    }
+
     public static JsonObject anyModLoaded(List<String> modIds) {
         return modIds.size() == 1 ? modLoaded(modIds.get(0)) : or(modIds.stream().map(DataJson::modLoaded).toList());
     }
